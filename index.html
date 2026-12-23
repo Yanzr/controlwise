@@ -1,220 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ControlWise — Control Systems Misconception Diagnostics</title>
-<meta name="description" content="ControlWise diagnoses the specific misconceptions behind wrong answers in control systems, then prescribes targeted lessons and interactive simulations.">
-<link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ControlWise · Motion lab</title>
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".35"/><path d="M6 26 Q14 26 17 14 T26 12 Q31 12 34 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="6" y1="12" x2="34" y2="12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/></svg>
-    </div>
-    <div>
-      <h1>ControlWise</h1>
-      <p>Diagnose the misconception, not just the mistake.</p>
-    </div>
-  </div>
-  <nav class="tabs" role="tablist" aria-label="Main views">
-    <button class="tab active" data-view="diagnose" role="tab">Diagnose</button>
-    <button class="tab" data-view="profile" role="tab">My Profile</button>
-    <button class="tab" data-view="learn" role="tab">Learn</button>
-    <button class="tab" data-view="simulate" role="tab">Simulate</button>
-  </nav>
+<header>
+<strong>
+<svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3">
+<path d="M1 32C10 32 8 0 17 9S23 28 29 19L39 15"/>
+</svg>ControlWise</strong>
+<nav>
+<b>Motion lab</b>
+<a href="workspace.html">Practice & profile ↗</a>
+</nav>
 </header>
-
 <main>
-  <!-- ============ DIAGNOSE ============ -->
-  <section id="view-diagnose" class="view active">
-    <div class="hero card">
-      <div class="hero-text">
-        <p class="eyebrow">Adaptive misconception diagnostics · Control systems</p>
-        <h2>Every wrong answer is a clue.<br><span class="hero-accent">We name the misconception behind it.</span></h2>
-        <p>Most quizzes tell you <em>that</em> you were wrong. ControlWise tells you
-           <em>which mental model</em> made you wrong — because every distractor is engineered
-           to reveal one specific misconception, like <em>“feedback always stabilizes”</em> or
-           <em>“stable means no oscillation.”</em> Twelve adaptive questions later you get an
-           evidence-based misconception profile, targeted lessons, and a personal learning path.</p>
-        <ul class="badge-row" id="bank-badges" aria-label="Question bank at a glance"></ul>
-        <div class="hero-actions">
-          <button id="btn-start" class="btn primary big">Start / continue diagnosis</button>
-          <button id="btn-guided-demo" class="btn demo big">▶ Watch the 40-second guided demo</button>
-          <button id="btn-demo" class="btn ghost">Load a sample learner</button>
-          <button id="btn-reset" class="btn danger-ghost">Reset progress</button>
-        </div>
-        <p class="privacy">Runs fully offline · no account · no tracking. Progress is saved only in your browser (localStorage).</p>
-      </div>
-      <div class="hero-side">
-        <div class="hero-stats" id="hero-stats"></div>
-        <div class="diagnosis-preview" aria-hidden="true">
-          <p class="preview-q">“Raise the loop gain a lot. The loop must get <em>more</em> stable — right?”</p>
-          <p class="preview-a">✗ Diagnosed: <strong>“Feedback always stabilizes”</strong></p>
-          <p class="preview-next">→ Lesson queued: phase lag turns correction into reinforcement</p>
-        </div>
-      </div>
-    </div>
-
-    <div id="demo-banner" class="demo-banner hidden" role="status" aria-live="polite">
-      <span class="demo-dot" aria-hidden="true"></span>
-      <p id="demo-caption">Guided demo</p>
-      <div class="demo-progress"><div id="demo-progress-fill"></div></div>
-      <button id="btn-demo-stop" class="btn small">Stop demo</button>
-    </div>
-
-    <ol class="how-it-works">
-      <li><b>1 · Diagnose</b><span>Each wrong option is tagged with the misconception it exposes — a wrong answer is a diagnosis, not just a lost point.</span></li>
-      <li><b>2 · Profile</b><span>Evidence accumulates across 12 adaptive questions: strength, confidence, and a topic-mastery radar. One slip never brands you.</span></li>
-      <li><b>3 · Prescribe</b><span>A learning path ordered by evidence, lesson cards that attack one mental model each, and labs where you drag poles and tune PID.</span></li>
-    </ol>
-
-    <div id="quiz-area" class="card hidden">
-      <div class="quiz-head">
-        <div>
-          <span id="quiz-topic" class="chip"></span>
-          <span id="quiz-difficulty" class="chip subtle"></span>
-        </div>
-        <div class="quiz-progress">
-          <span id="quiz-count"></span>
-          <div class="progress-track"><div id="quiz-progress-bar" class="progress-fill"></div></div>
-        </div>
-      </div>
-      <p class="adaptive-note" id="adaptive-note"></p>
-      <h3 id="quiz-prompt"></h3>
-      <div id="quiz-options" class="options"></div>
-      <div id="quiz-feedback" class="feedback hidden"></div>
-      <div class="quiz-actions">
-        <button id="btn-next" class="btn primary hidden">Next question →</button>
-        <button id="btn-finish" class="btn primary hidden">See my profile →</button>
-      </div>
-    </div>
-
-    <div class="grid-3" id="topic-cards"></div>
-
-    <div class="card eval-card">
-      <h2>How we will know it works — pilot evaluation plan</h2>
-      <p class="muted">ControlWise makes a testable claim: diagnosing the misconception beats
-         marking the answer wrong. The pilot below is designed to falsify it. Full protocol,
-         metrics, and success thresholds are in <strong>DEVPOST.md</strong>.</p>
-      <div class="grid-3 eval-grid">
-        <div><h3>Design</h3><p>Pre-test → 2-week intervention → post-test → 3-week delayed test.
-          One class section uses ControlWise; a matched section gets the same questions as a
-          conventional right/wrong quiz. Parallel test forms share the misconception tags.</p></div>
-        <div><h3>Primary metrics</h3><p>Per-misconception prevalence change (pre vs post vs delayed),
-          normalized learning gain, and diagnostic agreement between ControlWise's profile and
-          instructor-coded think-aloud interviews.</p></div>
-        <div><h3>Success bar</h3><p>≥ 30% relative reduction in targeted-misconception prevalence,
-          retained at delayed test; diagnosis–instructor agreement κ ≥ 0.6; ≥ 80% session
-          completion. If we miss, the item bank — not the learner — gets revised.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ PROFILE ============ -->
-  <section id="view-profile" class="view">
-    <div class="card">
-      <div class="section-head">
-        <div>
-          <h2>Misconception profile</h2>
-          <p class="muted">Strength = how often you chose that misconception when it was offered.
-             Confidence grows with exposures. Bars are ranked by evidence score.</p>
-        </div>
-        <div class="export-actions">
-          <button id="btn-export-md" class="btn">Export report (.md)</button>
-          <button id="btn-export-json" class="btn">Export data (.json)</button>
-        </div>
-      </div>
-      <div id="profile-summary"></div>
-      <div class="profile-grid">
-        <div>
-          <h3>Topic mastery radar</h3>
-          <canvas id="radar" width="420" height="360" aria-label="Topic mastery radar chart"></canvas>
-          <div id="topic-bars"></div>
-        </div>
-        <div>
-          <h3>Misconception evidence</h3>
-          <div id="misconception-bars"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ LEARN ============ -->
-  <section id="view-learn" class="view">
-    <div class="card">
-      <h2>Your learning path</h2>
-      <p class="muted">Ordered by misconception evidence. Each card attacks one mental model:
-         the correct idea, why the trap feels right, and a 30-second self-check.</p>
-      <div id="learning-path"></div>
-    </div>
-    <div class="card">
-      <h2>All targeted lessons</h2>
-      <p class="muted">Browse the full misconception library (14 diagnosed misconceptions across 6 topics).</p>
-      <div id="lesson-library" class="grid-2"></div>
-    </div>
-  </section>
-
-  <!-- ============ SIMULATE ============ -->
-  <section id="view-simulate" class="view">
-    <div class="card">
-      <h2>Interactive lab: drag the pole, watch the response</h2>
-      <p class="muted">Drag the complex pole pair in the s-plane. The step response, damping ratio ζ,
-         overshoot, and settling time update live. Try pushing the pole into the right half-plane —
-         and notice that <strong>stable does not mean non-oscillatory</strong>.</p>
-      <div class="sim-grid">
-        <div>
-          <h3>s-plane (drag the ×)</h3>
-          <canvas id="splane" width="420" height="360" class="sim-canvas" aria-label="Draggable pole in the s-plane"></canvas>
-          <div class="sim-presets">
-            <button class="btn small" data-preset="-0.4,3">Lightly damped</button>
-            <button class="btn small" data-preset="-2,2">ζ ≈ 0.7</button>
-            <button class="btn small" data-preset="-3,0">Critically damped</button>
-            <button class="btn small" data-preset="0.6,2.5">Unstable (RHP)</button>
-          </div>
-        </div>
-        <div>
-          <h3>Unit step response</h3>
-          <canvas id="stepchart" width="460" height="360" class="sim-canvas" aria-label="Step response chart"></canvas>
-          <div id="pole-metrics" class="metrics"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>PID playground</h2>
-      <p class="muted">Plant G(s) = 1/(s+1)², derivative on measurement. Push Ki too far and watch
-         overshoot grow; notice D alone never removes steady-state error.</p>
-      <div class="sim-grid">
-        <div class="sliders">
-          <label>Kp <span id="kp-val"></span><input type="range" id="kp" min="0" max="12" step="0.1" value="3"></label>
-          <label>Ki <span id="ki-val"></span><input type="range" id="ki" min="0" max="8" step="0.1" value="1"></label>
-          <label>Kd <span id="kd-val"></span><input type="range" id="kd" min="0" max="6" step="0.1" value="0.5"></label>
-          <div class="sim-presets">
-            <button class="btn small" data-pid="3,0,0">P only</button>
-            <button class="btn small" data-pid="3,1,0.5">Balanced PID</button>
-            <button class="btn small" data-pid="3,6,0">Ki too high</button>
-            <button class="btn small" data-pid="1,0,4">D heavy, no I</button>
-          </div>
-          <div id="pid-metrics" class="metrics"></div>
-        </div>
-        <div>
-          <h3>Closed-loop step response</h3>
-          <canvas id="pidchart" width="460" height="360" class="sim-canvas" aria-label="PID step response chart"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
+<div class="row">
+<small>Second-order systems　 /　 Unit step</small>
+<button id="restart">Start over</button>
+</div>
+<div id="steps">
+</div>
+<div id="lesson">
+</div>
+<aside id="storage" role="status">
+</aside>
 </main>
-
-<footer>
-  <p>ControlWise · ConstructEd hackathon entry · Static, offline, no account, no tracking.
-     Built with AI assistance — see DEVPOST.md for disclosure. <a href="https://github.com/Yanzr/controlwise">github.com/Yanzr/controlwise</a></p>
-</footer>
-
-<script src="data.js"></script>
-<script src="engine.js"></script>
-<script src="app.js"></script>
+<script src="motion.js">
+</script>
+<script src="lesson.js">
+</script>
 </body>
 </html>
+

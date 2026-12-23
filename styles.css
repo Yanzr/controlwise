@@ -201,3 +201,5 @@ footer a{color:var(--accent)}
 
 @media(max-width:900px){.how-it-works{grid-template-columns:1fr}.hero h2{font-size:1.85rem}
   .demo-progress{display:none}}
+
+.back{display:block;padding:10px 4%;color:inherit;text-decoration:none;font:600 14px system-ui;border-bottom:1px solid #8793a433}.back:hover{text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid #dc9833;outline-offset:3px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

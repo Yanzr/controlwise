@@ -143,6 +143,7 @@
       ? 'Adaptive engine: starting broad across all 6 topics, then focusing where your answers point.'
       : 'Adaptive engine: ' + topic.short + ' currently carries ' + pct(weights[topic.id]) +
         ' of the sampling weight (your mastery there: ' + pct(Engine.topicMastery(state, topic.id)) + ').';
+    $('certainty').value='Unspecified';$('certainty').disabled=false;
     $('quiz-prompt').textContent = currentQuestion.prompt;
     $('quiz-feedback').className = 'feedback hidden';
     $('btn-next').classList.add('hidden');
@@ -167,6 +168,10 @@
       difficulty: currentQuestion.difficulty, options: currentOptions
     };
     var result = Engine.recordAnswer(state, displayQuestion, index);
+    var attempt = state.answers[state.answers.length-1];
+    attempt.firstAttempt = !state.answers.slice(0,-1).some(a=>a.qId===attempt.qId);
+    attempt.confidence = $('certainty').value;
+    $('certainty').disabled = true;
     save();
 
     document.querySelectorAll('.option').forEach(function (btn, i) {
@@ -356,15 +361,18 @@
     }).join('');
 
     $('misconception-bars').innerHTML = profile.map(function (r) {
+      var first = new Map();
+      state.answers.forEach(a=>{if(!first.has(a.qId)) first.set(a.qId,a)});
+      var evidence = Array.from(first.values()).filter(a=>a.misconceptionId===r.id);
+      var grade = evidence.length>=2?'multiple items':evidence.length?'possible':'unconfirmed';
       var color = r.level === 'strong' ? '#dc2626' : r.level === 'emerging' ? '#d97706'
         : r.level === 'watch' ? '#0891b2' : '#cbd5e1';
       return '<div class="bar-row"><div class="bar-label"><b>' + esc(r.name) +
-        ' <span class="level ' + r.level + '">' + r.level.replace('-', ' ') + '</span></b>' +
+        ' <span class="level ' + r.level + '">' + grade + '</span></b>' +
         '<span>' + pct(r.score) + '</span></div>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(r.score * 100) +
         '%;background:' + color + '"></div></div>' +
-        '<div class="bar-meta">chosen ' + r.hits + ' of ' + r.exposures + ' exposures · strength ' +
-        pct(r.strength) + ' · confidence ' + pct(r.confidence) + ' · ' +
+        '<div class="bar-meta">chosen ' + r.hits + ' of ' + r.exposures + ' exposures · '+evidence.length+' distinct first answers · '+evidence.filter(a=>a.confidence==='Certain').length+' high confidence · ' +
         esc(topicById[r.topic].short) + '</div></div>';
     }).join('');
   }
