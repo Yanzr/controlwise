@@ -1,0 +1,1 @@
+{"description":"ControlWise — control systems misconception diagnostics. Static, offline, no dependencies.","name":"controlwise","private":true,"scripts":{"test":"node --test engine.test.js"},"version":"1.0.0"}
