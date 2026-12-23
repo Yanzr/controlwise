@@ -253,3 +253,63 @@ test('export: markdown report contains profile, path, and stats', () => {
   assert.ok(md.includes('Topic mastery'));
   assert.ok(md.includes('Questions answered: 1'));
 });
+
+/* ---------- bank stats, coverage damping, guided demo ---------- */
+
+test('bank stats: derived counts match the shipped bank (30/14/6, all distractors tagged)', () => {
+  const stats = Engine.bankStats(QUESTIONS, TOPICS, MISCONCEPTIONS);
+  assert.equal(stats.questionCount, 30);
+  assert.equal(stats.misconceptionCount, 14);
+  assert.equal(stats.topicCount, 6);
+  assert.equal(stats.lessonCount, 14);
+  assert.equal(stats.distractorCount, 90);
+  assert.equal(stats.taggedDistractorCount, 90, 'every distractor diagnoses a misconception');
+  assert.equal(stats.sessionTarget, 12);
+  for (const t of TOPICS) assert.equal(stats.questionsPerTopic[t.id], 5, t.id);
+});
+
+test('adaptive: session coverage damping prevents single-topic collapse', () => {
+  // A learner who answers everything wrong must still be sampled across topics:
+  // no topic may take more than half of a 12-question session, and at least
+  // 5 of 6 topics must appear (coverage before depth).
+  const state = Engine.createState();
+  const perTopic = {};
+  for (let i = 0; i < 12; i++) {
+    const q = Engine.selectNextQuestion(state, QUESTIONS, TOPICS);
+    perTopic[q.topic] = (perTopic[q.topic] || 0) + 1;
+    Engine.recordAnswer(state, q, anyWrongIndex(q));
+  }
+  const counts = Object.values(perTopic);
+  assert.ok(Object.keys(perTopic).length >= 5, JSON.stringify(perTopic));
+  assert.ok(Math.max(...counts) <= 6, JSON.stringify(perTopic));
+});
+
+test('demo script: deterministic 12 steps, 5 correct / 7 diagnosed, all topics covered', () => {
+  const a = Engine.demoScript(QUESTIONS, TOPICS);
+  const b = Engine.demoScript(QUESTIONS, TOPICS);
+  assert.deepEqual(a.steps, b.steps, 'demo must be reproducible');
+  assert.equal(a.steps.length, 12);
+  assert.equal(a.steps.filter(s => s.correct).length, 5);
+  const wrong = a.steps.filter(s => !s.correct);
+  assert.equal(wrong.length, 7);
+  for (const s of wrong) {
+    assert.ok(Engine.DEMO_TARGET_MISCONCEPTIONS.includes(s.misconceptionId), s.misconceptionId);
+    const q = QUESTIONS.find(x => x.id === s.questionId);
+    assert.equal(q.options[s.optionIndex].misconception, s.misconceptionId);
+  }
+  assert.equal(new Set(a.steps.map(s => s.questionId)).size, 12, 'no repeats');
+  assert.equal(new Set(a.steps.map(s => s.topic)).size, 6, 'every topic sampled');
+  assert.equal(Engine.overallStats(a.state).sessionComplete, true);
+});
+
+test('demo script: final profile flags misconceptions and yields a learning path', () => {
+  const { state } = Engine.demoScript(QUESTIONS, TOPICS);
+  const flagged = Engine.misconceptionProfile(state, MISCONCEPTIONS).filter(r => r.hits > 0);
+  assert.ok(flagged.length >= 4, 'flagged=' + flagged.length);
+  assert.ok(flagged[0].level === 'emerging' || flagged[0].level === 'strong', flagged[0].level);
+  const path = Engine.learningPath(state, MISCONCEPTIONS);
+  assert.equal(path.length, flagged.length);
+  assert.equal(path[0].misconceptionId, flagged[0].id);
+  // inputs are not mutated by building a demo script
+  assert.equal(QUESTIONS.length, 30);
+});

@@ -28,9 +28,14 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 No dependencies, no account, no network calls. Progress is stored only in the
 browser's `localStorage` (key `controlwise.v1`) and can be reset in the UI.
 
-**Fastest demo:** click **“Load a sample learner”** — it drives the real diagnostic
-engine with a scripted answer pattern (5/12 correct) so you immediately see a full
-misconception profile, radar chart, and learning path.
+**Fastest demo:** click **“▶ Watch the 40-second guided demo”** — a scripted sample
+learner automatically walks the full loop (wrong answer → named misconception →
+adaptive re-weighting → profile → learning path) on the real engine. Or click
+**“Load a sample learner”** (same scripted pattern, 5/12 correct) to jump straight
+to the full misconception profile, radar chart, and learning path.
+
+- **GitHub:** https://github.com/Yanzr/controlwise
+- **Demo video:** YOUTUBE_LINK_TBD (source render: `demo.mp4`, cover: `thumbnail.png`)
 
 ## Features
 
@@ -78,8 +83,10 @@ between the browser UI and the Node test suite.
 - **Adaptive weights.** `weight = 0.25 + 4 × smoothedErrorRate² + 0.6 × uncertainty`,
   where `uncertainty = 1/√(attempts+1)`. Weak topics are sampled much more,
   mastered topics are deprioritized but never excluded, and unseen topics keep an
-  exploration bonus. Within a topic, the question whose difficulty best matches
-  `1 + 2 × mastery` is preferred; no repeats within a session.
+  exploration bonus. A session-coverage damping term divides a topic's score by
+  `1 + 0.9 × (times sampled this session)`, so adaptation focuses without
+  collapsing onto one topic. Within a topic, the question whose difficulty best
+  matches `1 + 2 × mastery` is preferred; no repeats within a session.
 - **Learning path.** Flagged misconceptions sorted by score, mapped to their
   lessons; completed lessons sink to the end.
 
@@ -92,7 +99,9 @@ data.js          topics, 14-misconception taxonomy, 30-question bank, lessons
 engine.js        pure diagnostic/adaptive/profile/simulation logic (UMD)
 app.js           rendering, persistence, canvas charts & simulations
 engine.test.js  Node test suite (node:test, zero dependencies)
-DEVPOST.md          Devpost submission copy (incl. AI-use disclosure)
+DEVPOST.md          Devpost submission copy (incl. evaluation plan + AI disclosure)
+demo.mp4            ≤3-minute demo video (1920×1080, rendered from real engine data)
+thumbnail.png       video cover (1280×720)
 VIDEO_SCRIPT.md     ≤3-minute demo video storyboard + narration
 ```
 
@@ -103,13 +112,26 @@ node --test engine.test.js
 # or: npm test
 ```
 
-17 tests, all passing (Node v24): item-bank integrity (exactly one correct option,
+21 tests, all passing (Node v24): item-bank integrity (exactly one correct option,
 distinct tagged distractors, every misconception offered ≥ 2×), diagnosis tagging
 and exposure counting, adaptive weight growth for weak topics, no-repeat session
-selection, profile scoring/levels and strength dilution, learning-path ordering,
+selection, session-coverage damping (no single-topic collapse), profile
+scoring/levels and strength dilution, learning-path ordering, the deterministic
+guided-demo script (12 steps, 5 correct / 7 diagnosed, all 6 topics), derived
+bank statistics (30/14/6, 90/90 distractors tagged),
 simulation math checked against theory (ζ = 0.5 ⇒ 16.3% overshoot; P-only
 ess = 0.25; integral action ⇒ ess → 0; excessive Ki ⇒ more overshoot), and
 Markdown report export.
+
+## Evaluation plan (summary)
+
+The claim — diagnosing the misconception beats marking the answer wrong — is
+tested by a pre-registered 6-week pilot: pre-test → two intervention sessions →
+post-test → delayed test, ControlWise vs the same items as a right/wrong quiz,
+with per-misconception prevalence change, normalized gain, diagnosis-vs-instructor
+agreement (κ), item quality, completion, SUS, and DIF fairness checks, each with
+a fixed success threshold. No pilot has run yet; thresholds are targets, not
+results. Full protocol: see **DEVPOST.md → Evaluation plan**.
 
 ## Design choices & limitations
 

@@ -1,32 +1,41 @@
-# ControlWise — Demo Video Script (≤ 3 minutes)
+# ControlWise — Demo Video (2:14, rendered)
 
-**Format:** screen recording of the live app (open `index.html`, full-screen browser,
-1280×720 or higher) with voice-over. Total narration ≈ 370 words ≈ 2:30 at a natural
-150 wpm, leaving room for pauses and clicks. Record the "Load a sample learner" path
-first as a safety take; the script below uses a live diagnosis for authenticity, with
-the sample learner as the profile reveal.
+**Deliverables:** `demo.mp4` (1920×1080, H.264, 15 fps, 134 s, AAC background
+music) and `thumbnail.png` (1280×720). Upload target: YouTube (link placeholder
+`YOUTUBE_LINK_TBD` in DEVPOST.md / README.md until uploaded).
 
-| Time | On screen (action) | Narration (English, verbatim) |
+**How it was made (no screen recording, no TTS):** every chart and number in the
+video is plotted from the real engine — the deterministic sample-learner script
+(`Engine.demoScript`, the same one behind the in-app guided demo and the tests)
+was run under Node, and its answers, misconception profile, topic-mastery radar,
+adaptive sampling weights, learning path, pole-sweep step responses, and PID
+curves were exported and rendered frame-by-frame (PIL) into ffmpeg, with large
+burned-in English subtitles and a synthesized ambient pad. The two-student
+opening card is labelled "illustrative pair"; everything about Maya, the sample
+learner, is actual engine output (5/12 correct, 4 misconceptions flagged).
+
+## Storyboard (matches demo.mp4)
+
+| Time | Scene | On-screen subtitle |
 |---|---|---|
-| 0:00–0:18 | Title / Diagnose view. Slow scroll over hero and topic cards. | "This is ControlWise. Most quiz apps tell you that you were wrong. ControlWise tells you *which mental model* made you wrong — because in control systems, wrong answers are rarely random. They come from specific, nameable misconceptions." |
-| 0:18–0:40 | Click **Start / continue diagnosis**. Answer the first question *wrong on purpose* (choose "negative feedback always stabilizes"). Hold on the red feedback card. | "Every distractor here is engineered to reveal one misconception. I just claimed feedback always stabilizes — so instead of just marking me wrong, ControlWise names the misconception and queues a targeted lesson for it." |
-| 0:40–1:05 | Answer 2–3 more questions quickly (mix of right and wrong). Point cursor at the "Adaptive engine" note and progress bar. | "The session adapts as I go. Topics where I keep erring get sampled more heavily, difficulty tracks my mastery estimate, and the app shows its reasoning — this topic's sampling weight, right here. Twelve questions, about three minutes." |
-| 1:05–1:35 | Click **Load a sample learner** (or finish session) → **My Profile**. Hover over misconception bars, then the radar chart. | "Here's the payoff: a misconception profile. Each bar is evidence — how often I chose that misconception when it was offered, and how confident the diagnosis is. Rejecting a misconception later dilutes its score, so one slip never brands you. The radar shows mastery across all six topics." |
-| 1:35–2:00 | **Learn** tab. Scroll the learning path; open one lesson card; click **Mark complete**. | "The profile becomes a learning path, ordered by evidence. Each lesson attacks one mental model: the correct idea, why the trap feels right, and a thirty-second self-check. No generic 'review chapter four' — just the exact idea that's broken." |
-| 2:00–2:35 | **Simulate** tab. Drag the pole pair: lightly damped → ζ≈0.7 → into the right half-plane. Then PID playground: click "Ki too high", then "Balanced PID". | "And because control is something you should *feel*, there's a lab. Drag the poles and watch overshoot and settling time respond live — push them into the right half-plane and the system goes unstable. In the PID playground, crank the integral gain and watch overshoot explode. The math is real, and it's verified by automated tests." |
-| 2:35–2:55 | Back to **My Profile**; click **Export report (.md)**; end on hero. | "Progress saves locally, reports export in one click, and everything runs offline with no account and no tracking. ControlWise: diagnose the misconception, not just the mistake. Thank you." |
+| 0:00–0:09 | Title, logo step-response draw-on, data badges (30 questions / 14 misconceptions / 6 topics / 90/90 distractors tagged) | "ControlWise — diagnose the misconception, not just the mistake." |
+| 0:09–0:23 | The problem: Maya vs Jonas, both 5/12, different hidden misconceptions | "Two students, same score — completely different problems. A score can't tell you what to fix. A wrong answer can." |
+| 0:23–0:39 | The idea: a real bank item, each distractor tagged with the misconception it diagnoses | "Every distractor is engineered to reveal one named misconception — 90 of 90 distractors are tagged." |
+| 0:39–0:47 | Live diagnosis Q1 (Feedback): Maya's wrong pick → "Feedback always stabilizes", lesson queued | "Maya answers — and gets diagnosed, not just marked wrong." |
+| 0:47–0:55 | Live diagnosis Q2 (Stability): gain/phase-margin swap named | "Gain margin or phase margin? The distractor she chose names the swap." |
+| 0:55–1:04 | Adaptive engine: 12-answer montage, topic sampling weights morph (Stability 26%, Feedback 19%, …) | "Each answer re-weights sampling toward her weak topics — while all six topics stay in play." |
+| 1:04–1:22 | Misconception profile: real radar (Feedback 40%, Stability 25%, …) + evidence bars (48% / 45% / 40% / 30%, strength + confidence) | "Strength plus confidence, per misconception — evidence, not a one-strike label." |
+| 1:22–1:36 | Learning path (4 steps by evidence) + lesson card: correct model / why the trap feels right / 30-second self-check | "Ordered by evidence: the correct idea, why the trap feels right, and a 30-second self-check." |
+| 1:36–1:45 | Drag-the-pole lab: pole pair sweeps lightly damped → ζ≈0.7 → right half-plane, step response live | "Stable does not mean non-oscillatory — drag the poles and watch overshoot and stability respond live." |
+| 1:45–1:54 | PID playground: P-only (ess 0.25) vs balanced PID (ess ≈ 0) vs Ki too high (72% overshoot) | "P-only leaves steady-state error; integral action removes it — until Ki goes too far. Real math, test-verified." |
+| 1:54–2:05 | Evaluation plan: Week 0 pre-test → Weeks 1–2 intervention → Week 3 post-test → Week 6 delayed; success bars (≥30% prevalence drop, κ ≥ 0.6, ≥80% completion) | "Fixed success bars, set before data collection. If we miss, the item bank gets revised — not the thresholds." |
+| 2:05–2:14 | Close: logo, tagline, badges, github.com/Yanzr/controlwise | "Thank you — ControlWise: offline, no account, no tracking." |
 
-## Production notes
+## Notes
 
-- **Pre-record setup:** reset progress first (Reset progress button) so the diagnosis
-  starts clean; pre-position the mouse; disable notifications; zoom browser to ~110%
-  for readability.
-- **Wrong-answer choice:** whichever first question appears, deliberately pick a
-  distractor so the diagnosis card shows; the narration line works for any
-  misconception if you swap in its name.
-- **Fallback:** if live answering runs long, cut straight from 0:40 to "Load a sample
-  learner" — it runs the real engine and lands on the same profile.
-- **Captions:** burn in subtitles from the narration column; keep the misconception
-  names on screen for at least 2 seconds each.
-- **Music:** optional, low-volume instrumental under narration; duck during the
-  simulation segment.
+- Subtitles are burned in (no voice-over), so the video works muted — the
+  default way judges watch.
+- If a voice-over is recorded later, the subtitle column is the narration script
+  (≈ 300 words, fits 2:14 at a calm pace with the on-screen text as support).
+- AI disclosure: frames, subtitles, and background music were AI-generated;
+  all data shown comes from the project's own tested engine. See DEVPOST.md.

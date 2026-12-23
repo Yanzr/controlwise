@@ -9,7 +9,8 @@
      (the learner saw and rejected/accepted each idea) and "hits" the chosen one.
    - Misconception strength is a smoothed hit rate; confidence grows with exposures.
    - Topic mastery is Laplace-smoothed accuracy; adaptive selection weights topics
-     by error rate + uncertainty, and matches question difficulty to mastery. */
+     by error rate + uncertainty, matches difficulty to mastery, and damps topics
+     already sampled this session so coverage never collapses onto one topic. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.ControlWiseEngine = factory();
@@ -111,6 +112,13 @@
     var everAnswered = {};
     state.answers.forEach(function (a) { everAnswered[a.qId] = true; });
 
+    // Session-coverage damping: a topic already sampled k times this session
+    // is divided by (1 + 0.9k), so adaptation focuses without collapsing onto
+    // one topic for the whole session (coverage before depth).
+    var sessionTopicCount = {};
+    questions.forEach(function (q) {
+      if (answeredInSession[q.id]) sessionTopicCount[q.topic] = (sessionTopicCount[q.topic] || 0) + 1;
+    });
     var pool = questions.filter(function (q) { return !answeredInSession[q.id]; });
     if (!pool.length) pool = questions.slice(); // bank exhausted: allow repeats
 
@@ -120,7 +128,8 @@
       var targetDifficulty = 1 + 2 * mastery;
       var difficultyFit = 1 - Math.abs(q.difficulty - targetDifficulty) / 3; // 1/3..1
       var novelty = everAnswered[q.id] ? 0 : 0.02;
-      var score = (weights[q.topic] || 0) * difficultyFit + novelty;
+      var score = ((weights[q.topic] || 0) * difficultyFit + novelty) /
+        (1 + 0.9 * (sessionTopicCount[q.topic] || 0));
       if (score > bestScore) { bestScore = score; best = q; }
     });
     return best;
@@ -283,6 +292,82 @@
     };
   }
 
+
+  /* ---- Item-bank statistics (hero badges / docs, derived — never hard-coded) -- */
+
+  function bankStats(questions, topics, misconceptions) {
+    var distractors = 0, taggedDistractors = 0;
+    var perTopic = {};
+    topics.forEach(function (t) { perTopic[t.id] = 0; });
+    questions.forEach(function (q) {
+      if (perTopic[q.topic] !== undefined) perTopic[q.topic] += 1;
+      q.options.forEach(function (opt) {
+        if (opt.misconception !== null) {
+          distractors += 1;
+          if (opt.misconception) taggedDistractors += 1;
+        }
+      });
+    });
+    return {
+      questionCount: questions.length,
+      topicCount: topics.length,
+      misconceptionCount: misconceptions.length,
+      lessonCount: misconceptions.filter(function (m) { return m.lesson; }).length,
+      distractorCount: distractors,
+      taggedDistractorCount: taggedDistractors,
+      questionsPerTopic: perTopic,
+      sessionTarget: createState().session.target
+    };
+  }
+
+  /* ---- Guided-demo / sample-learner script --------------------------------
+     A deterministic scripted learner who falls for six named misconceptions
+     (at most twice each, 7 wrong / 5 correct of 12). It drives the REAL
+     adaptive engine, so the demo, the sample-learner button, the tests, and
+     the demo video all show identical, reproducible behaviour. Returns the
+     step list (optionIndex refers to the question's original option order)
+     plus the resulting final state. Pure: inputs are not mutated. */
+  var DEMO_TARGET_MISCONCEPTIONS = [
+    'feedback-always-stabilizes', 'stability-means-no-oscillation',
+    'pole-distance-only', 'integral-always-fixes',
+    'gain-phase-margin-swap', 'overshoot-damping-inverse'
+  ];
+
+  function demoScript(questions, topics) {
+    var state = createState();
+    var hitCounts = {}, wrongTotal = 0, steps = [];
+    for (var i = 0; i < state.session.target; i++) {
+      var q = selectNextQuestion(state, questions, topics);
+      if (!q) break;
+      var wrongIdx = -1, correctIdx = -1;
+      q.options.forEach(function (opt, idx) {
+        if (opt.misconception === null) correctIdx = idx;
+        if (DEMO_TARGET_MISCONCEPTIONS.indexOf(opt.misconception) !== -1 &&
+            (hitCounts[opt.misconception] || 0) < 2 && wrongIdx === -1) {
+          wrongIdx = idx;
+        }
+      });
+      var chosen;
+      if (wrongIdx !== -1 && wrongTotal < 7) {
+        chosen = wrongIdx;
+        hitCounts[q.options[chosen].misconception] =
+          (hitCounts[q.options[chosen].misconception] || 0) + 1;
+        wrongTotal += 1;
+      } else {
+        chosen = correctIdx;
+      }
+      var weightsBefore = topicWeights(state, topics).normalized;
+      var result = recordAnswer(state, q, chosen);
+      steps.push({
+        step: i + 1, questionId: q.id, topic: q.topic,
+        difficulty: q.difficulty, optionIndex: chosen,
+        correct: result.correct, misconceptionId: result.misconceptionId,
+        topicWeightBefore: weightsBefore[q.topic]
+      });
+    }
+    return { steps: steps, state: state };
+  }
+
   /* ---- Report export ----------------------------------------------------- */
 
   function exportReportMarkdown(state, topics, misconceptions, dateStr) {
@@ -344,6 +429,9 @@
     overallStats: overallStats,
     stepResponseSecondOrder: stepResponseSecondOrder,
     pidStepResponse: pidStepResponse,
+    bankStats: bankStats,
+    demoScript: demoScript,
+    DEMO_TARGET_MISCONCEPTIONS: DEMO_TARGET_MISCONCEPTIONS,
     exportReportMarkdown: exportReportMarkdown
   };
 });

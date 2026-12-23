@@ -31,21 +31,44 @@
   <section id="view-diagnose" class="view active">
     <div class="hero card">
       <div class="hero-text">
-        <h2>Every wrong answer is a clue.</h2>
-        <p>ControlWise is an adaptive diagnostic for control systems. Each distractor in the
-           question bank is engineered to reveal one specific misconception — like
-           <em>“feedback always stabilizes”</em> or <em>“stable means no oscillation.”</em>
-           Answer 12 adaptive questions and get a misconception profile, targeted lessons,
-           and a personal learning path.</p>
+        <p class="eyebrow">Adaptive misconception diagnostics · Control systems</p>
+        <h2>Every wrong answer is a clue.<br><span class="hero-accent">We name the misconception behind it.</span></h2>
+        <p>Most quizzes tell you <em>that</em> you were wrong. ControlWise tells you
+           <em>which mental model</em> made you wrong — because every distractor is engineered
+           to reveal one specific misconception, like <em>“feedback always stabilizes”</em> or
+           <em>“stable means no oscillation.”</em> Twelve adaptive questions later you get an
+           evidence-based misconception profile, targeted lessons, and a personal learning path.</p>
+        <ul class="badge-row" id="bank-badges" aria-label="Question bank at a glance"></ul>
         <div class="hero-actions">
-          <button id="btn-start" class="btn primary">Start / continue diagnosis</button>
+          <button id="btn-start" class="btn primary big">Start / continue diagnosis</button>
+          <button id="btn-guided-demo" class="btn demo big">▶ Watch the 40-second guided demo</button>
           <button id="btn-demo" class="btn ghost">Load a sample learner</button>
           <button id="btn-reset" class="btn danger-ghost">Reset progress</button>
         </div>
-        <p class="privacy">Runs fully offline. Progress is saved only in your browser (localStorage).</p>
+        <p class="privacy">Runs fully offline · no account · no tracking. Progress is saved only in your browser (localStorage).</p>
       </div>
-      <div class="hero-stats" id="hero-stats"></div>
+      <div class="hero-side">
+        <div class="hero-stats" id="hero-stats"></div>
+        <div class="diagnosis-preview" aria-hidden="true">
+          <p class="preview-q">“Raise the loop gain a lot. The loop must get <em>more</em> stable — right?”</p>
+          <p class="preview-a">✗ Diagnosed: <strong>“Feedback always stabilizes”</strong></p>
+          <p class="preview-next">→ Lesson queued: phase lag turns correction into reinforcement</p>
+        </div>
+      </div>
     </div>
+
+    <div id="demo-banner" class="demo-banner hidden" role="status" aria-live="polite">
+      <span class="demo-dot" aria-hidden="true"></span>
+      <p id="demo-caption">Guided demo</p>
+      <div class="demo-progress"><div id="demo-progress-fill"></div></div>
+      <button id="btn-demo-stop" class="btn small">Stop demo</button>
+    </div>
+
+    <ol class="how-it-works">
+      <li><b>1 · Diagnose</b><span>Each wrong option is tagged with the misconception it exposes — a wrong answer is a diagnosis, not just a lost point.</span></li>
+      <li><b>2 · Profile</b><span>Evidence accumulates across 12 adaptive questions: strength, confidence, and a topic-mastery radar. One slip never brands you.</span></li>
+      <li><b>3 · Prescribe</b><span>A learning path ordered by evidence, lesson cards that attack one mental model each, and labs where you drag poles and tune PID.</span></li>
+    </ol>
 
     <div id="quiz-area" class="card hidden">
       <div class="quiz-head">
@@ -69,6 +92,24 @@
     </div>
 
     <div class="grid-3" id="topic-cards"></div>
+
+    <div class="card eval-card">
+      <h2>How we will know it works — pilot evaluation plan</h2>
+      <p class="muted">ControlWise makes a testable claim: diagnosing the misconception beats
+         marking the answer wrong. The pilot below is designed to falsify it. Full protocol,
+         metrics, and success thresholds are in <strong>DEVPOST.md</strong>.</p>
+      <div class="grid-3 eval-grid">
+        <div><h3>Design</h3><p>Pre-test → 2-week intervention → post-test → 3-week delayed test.
+          One class section uses ControlWise; a matched section gets the same questions as a
+          conventional right/wrong quiz. Parallel test forms share the misconception tags.</p></div>
+        <div><h3>Primary metrics</h3><p>Per-misconception prevalence change (pre vs post vs delayed),
+          normalized learning gain, and diagnostic agreement between ControlWise's profile and
+          instructor-coded think-aloud interviews.</p></div>
+        <div><h3>Success bar</h3><p>≥ 30% relative reduction in targeted-misconception prevalence,
+          retained at delayed test; diagnosis–instructor agreement κ ≥ 0.6; ≥ 80% session
+          completion. If we miss, the item bank — not the learner — gets revised.</p></div>
+      </div>
+    </div>
   </section>
 
   <!-- ============ PROFILE ============ -->
@@ -169,7 +210,7 @@
 
 <footer>
   <p>ControlWise · ConstructEd hackathon entry · Static, offline, no account, no tracking.
-     Built with AI assistance — see DEVPOST.md for disclosure.</p>
+     Built with AI assistance — see DEVPOST.md for disclosure. <a href="https://github.com/Yanzr/controlwise">github.com/Yanzr/controlwise</a></p>
 </footer>
 
 <script src="data.js"></script>

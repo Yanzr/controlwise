@@ -147,3 +147,57 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:26px 20px 4
   .topbar{padding:12px 16px} main{padding:18px 12px}
   .card{padding:20px 16px} .progress-track{width:110px}
 }
+
+/* ---------- hero selling points, badges, guided demo ---------- */
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;color:var(--accent-2);margin:0 0 6px}
+.hero{background:linear-gradient(135deg,#0f2a5c 0,#1d4ed8 52%,#0891b2 115%);color:#eaf2ff;border:0}
+.hero h2{font-size:2.35rem;color:#fff}
+.hero-accent{color:#7dd3fc}
+.hero p{color:#d7e6ff}.hero em{color:#fff}
+.hero .privacy{color:#a9c6f5}
+.badge-row{list-style:none;display:flex;flex-wrap:wrap;gap:9px;padding:0;margin:18px 0 4px}
+.badge-row li{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:7px 15px;font-weight:700;font-size:.92rem;color:#fff}
+.badge-row li b{font-size:1.12rem;color:#fde68a;margin-right:5px}
+.btn.big{padding:13px 24px;font-size:1.02rem}
+.btn.demo{background:#f59e0b;color:#1c1206;border:0}
+.btn.demo:hover{background:#fbbf24}
+.hero .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.hero .btn.danger-ghost{color:#fecaca;border-color:rgba(254,202,202,.45)}
+.hero-side{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.hero .stat{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.hero .stat b{color:#fff}.hero .stat span{color:#bcd4fb}
+.diagnosis-preview{background:rgba(6,20,48,.55);border:1px solid rgba(255,255,255,.3);
+  border-radius:14px;padding:16px 18px}
+.diagnosis-preview p{margin:5px 0}
+.preview-q{font-style:italic;color:#dbeafe}
+.preview-a{color:#fca5a5;font-weight:700}.preview-a strong{color:#fff}
+.preview-next{color:#6ee7b7;font-weight:600}
+
+.how-it-works{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+  padding:0;margin:0 0 22px}
+.how-it-works li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 20px}
+.how-it-works b{display:block;color:var(--accent);font-size:1.02rem;margin-bottom:5px}
+.how-it-works span{color:var(--muted);font-size:.93rem}
+
+.demo-banner{position:sticky;top:76px;z-index:15;display:flex;align-items:center;gap:14px;
+  background:#111c33;color:#eaf2ff;border-radius:14px;padding:13px 18px;margin-bottom:20px;
+  box-shadow:0 14px 34px rgba(10,25,60,.35)}
+.demo-banner p{flex:1;margin:0;font-weight:600}
+.demo-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#f59e0b;
+  animation:demo-pulse 1s ease-in-out infinite}
+@keyframes demo-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.demo-progress{flex:0 0 130px;height:8px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+#demo-progress-fill{height:100%;width:0;background:#f59e0b;border-radius:999px;transition:width .5s ease}
+.option.demo-pick{border-color:var(--warn);background:#fffbeb;box-shadow:0 0 0 3px rgba(245,158,11,.35)}
+.option.demo-pick .letter{background:var(--warn);color:#fff}
+
+.eval-card{background:linear-gradient(180deg,#ffffff,#f4f8ff)}
+.eval-grid{gap:22px;margin-top:8px}
+.eval-grid h3{color:var(--accent)}
+.eval-grid p{color:var(--muted);font-size:.94rem}
+footer a{color:var(--accent)}
+
+@media(max-width:900px){.how-it-works{grid-template-columns:1fr}.hero h2{font-size:1.85rem}
+  .demo-progress{display:none}}

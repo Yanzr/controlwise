@@ -48,11 +48,21 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   document.querySelectorAll('.tab').forEach(function (tab) {
-    tab.addEventListener('click', function () { showView(tab.dataset.view); });
+    tab.addEventListener('click', function () {
+      if (demoActive && !demoNavigating) stopDemo(false);
+      showView(tab.dataset.view);
+    });
   });
 
   /* ---------- dashboard ---------- */
   function renderDashboard() {
+    var bank = Engine.bankStats(QUESTIONS, TOPICS, MISCS);
+    $('bank-badges').innerHTML =
+      '<li><b>' + bank.questionCount + '</b> diagnostic questions</li>' +
+      '<li><b>' + bank.misconceptionCount + '</b> named misconceptions</li>' +
+      '<li><b>' + bank.topicCount + '</b> topics</li>' +
+      '<li><b>' + bank.taggedDistractorCount + '/' + bank.distractorCount + '</b> distractors tagged</li>' +
+      '<li><b>' + bank.sessionTarget + '</b>-question adaptive session</li>';
     var stats = Engine.overallStats(state);
     var flagged = Engine.misconceptionProfile(state, MISCS).filter(function (r) { return r.hits > 0; });
     $('hero-stats').innerHTML =
@@ -77,6 +87,7 @@
   }
 
   /* ---------- quiz ---------- */
+  var demoActive = false;
   var currentQuestion = null;
   var currentOptions = [];
   var answeredCurrent = false;
@@ -107,8 +118,13 @@
   }
 
   function nextQuestion() {
-    currentQuestion = Engine.selectNextQuestion(state, QUESTIONS, TOPICS);
-    if (!currentQuestion) return;
+    var q = Engine.selectNextQuestion(state, QUESTIONS, TOPICS);
+    if (!q) return;
+    renderQuestion(q);
+  }
+
+  function renderQuestion(q) {
+    currentQuestion = q;
     answeredCurrent = false;
     currentOptions = shuffledOptions(currentQuestion);
     var topic = topicById[currentQuestion.topic];
@@ -141,8 +157,9 @@
     });
   }
 
-  function answerCurrent(index) {
+  function answerCurrent(index, fromDemo) {
     if (answeredCurrent || !currentQuestion) return;
+    if (demoActive && !fromDemo) return; // guided demo drives itself
     answeredCurrent = true;
     // Record against a question object whose options match the displayed order.
     var displayQuestion = {
@@ -175,54 +192,144 @@
     var stats = Engine.overallStats(state);
     $('quiz-progress-bar').style.width = (stats.sessionDone / stats.sessionTarget * 100) + '%';
     $('quiz-count').textContent = stats.sessionDone + ' of ' + stats.sessionTarget + ' answered';
-    if (stats.sessionComplete) $('btn-finish').classList.remove('hidden');
-    else $('btn-next').classList.remove('hidden');
+    if (!demoActive) {
+      if (stats.sessionComplete) $('btn-finish').classList.remove('hidden');
+      else $('btn-next').classList.remove('hidden');
+    }
     renderDashboard();
   }
 
-  $('btn-start').addEventListener('click', startQuiz);
+  $('btn-start').addEventListener('click', function () { stopDemo(false); $('demo-banner').classList.add('hidden'); startQuiz(); });
   $('btn-next').addEventListener('click', nextQuestion);
   $('btn-finish').addEventListener('click', function () { showView('profile'); });
   $('btn-reset').addEventListener('click', function () {
     if (!window.confirm('Reset all ControlWise progress stored in this browser?')) return;
+    stopDemo(false); $('demo-banner').classList.add('hidden');
     state = Engine.createState();
     save();
     $('quiz-area').classList.add('hidden');
     renderDashboard(); renderProfile(); renderLearn();
   });
 
-  /* Sample learner: drives the real engine with a scripted misconception pattern,
-     so judges can see a full profile without answering 12 questions first. */
+  /* Sample learner: the engine's deterministic demo script (5/12 correct,
+     7 diagnosed wrong answers) — same data the tests and demo video use. */
   $('btn-demo').addEventListener('click', function () {
-    state = Engine.createState();
-    var targetMisconceptions = [
-      'feedback-always-stabilizes', 'stability-means-no-oscillation', 'pole-distance-only',
-      'integral-always-fixes', 'gain-phase-margin-swap', 'overshoot-damping-inverse'
-    ];
-    var hitCounts = {}, wrongTotal = 0;
-    for (var i = 0; i < 12; i++) {
-      var q = Engine.selectNextQuestion(state, QUESTIONS, TOPICS);
-      if (!q) break;
-      var wrongIdx = -1, correctIdx = -1;
-      q.options.forEach(function (opt, idx) {
-        if (opt.misconception === null) correctIdx = idx;
-        // The sample learner falls for each target misconception at most twice,
-        // and answers 5 of 12 correctly — a realistic struggling profile.
-        if (targetMisconceptions.indexOf(opt.misconception) !== -1 &&
-            (hitCounts[opt.misconception] || 0) < 2 && wrongIdx === -1) wrongIdx = idx;
-      });
-      if (wrongIdx !== -1 && wrongTotal < 7) {
-        var chosenMisc = q.options[wrongIdx].misconception;
-        hitCounts[chosenMisc] = (hitCounts[chosenMisc] || 0) + 1;
-        wrongTotal++;
-        Engine.recordAnswer(state, q, wrongIdx);
-      } else {
-        Engine.recordAnswer(state, q, correctIdx);
-      }
-    }
+    stopDemo(false);
+    state = Engine.demoScript(QUESTIONS, TOPICS).state;
     save();
     renderDashboard();
     showView('profile');
+  });
+
+  /* ---------- guided demo (one click, ~40 s, fully automatic) ----------
+     A scripted sample learner walks the real flow: wrong answer -> named
+     misconception -> adaptive re-weighting -> profile -> learning path.
+     First 4 questions are shown in full; the remaining 8 fast-forward.
+     Stopping restores the learner's previous progress. */
+  var demoTimers = [];
+  var demoBackup = null;
+  var demoNavigating = false;
+
+  function demoCaption(text, frac) {
+    $('demo-caption').textContent = text;
+    $('demo-progress-fill').style.width = Math.round(frac * 100) + '%';
+  }
+  function demoLater(ms, fn) { demoTimers.push(setTimeout(fn, ms)); }
+  function demoShowView(name) {
+    demoNavigating = true;
+    showView(name);
+    demoNavigating = false;
+  }
+  function stopDemo(restore) {
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    if (!demoActive) return;
+    demoActive = false;
+    $('demo-banner').classList.add('hidden');
+    if (restore && demoBackup) {
+      state = demoBackup;
+      save();
+      renderDashboard(); renderProfile(); renderLearn();
+    }
+    demoBackup = null;
+  }
+
+  function startGuidedDemo() {
+    stopDemo(false);
+    demoBackup = state;
+    demoActive = true;
+    state = Engine.createState();
+    save();
+    renderDashboard();
+    var script = Engine.demoScript(QUESTIONS, TOPICS).steps;
+    var byId = {};
+    QUESTIONS.forEach(function (q) { byId[q.id] = q; });
+    $('demo-banner').classList.remove('hidden');
+    $('btn-demo-stop').textContent = 'Stop demo';
+    demoShowView('diagnose');
+    $('quiz-area').classList.remove('hidden');
+    demoCaption('Guided demo: meet Maya, a sample learner. Watch what her wrong answers reveal…', 0.02);
+
+    var DETAILED = 4;
+    var t = 1600;
+    script.slice(0, DETAILED).forEach(function (step, i) {
+      var q = byId[step.questionId];
+      demoLater(t, function () {
+        renderQuestion(q);
+        $('quiz-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        demoCaption('Question ' + step.step + ' of 12 · ' + topicById[step.topic].name +
+          ' — Maya answers…', 0.05 + i * 0.13);
+      });
+      demoLater(t + 1700, function () {
+        var pick = currentOptions.indexOf(q.options[step.optionIndex]);
+        document.querySelectorAll('.option').forEach(function (btn, j) {
+          if (j === pick) btn.classList.add('demo-pick');
+        });
+        demoCaption('Maya picks ' + 'ABCD'[pick] + '…', 0.09 + i * 0.13);
+      });
+      demoLater(t + 2600, function () {
+        var pick = currentOptions.indexOf(q.options[step.optionIndex]);
+        answerCurrent(pick, true);
+        demoCaption(step.correct
+          ? 'Correct — and the engine notes which misconceptions she just rejected.'
+          : 'Wrong — but diagnosed: ' + miscById[step.misconceptionId].name +
+            '. A targeted lesson is queued, and sampling re-weights toward her weak topics.',
+          0.14 + i * 0.13);
+      });
+      t += 5600;
+    });
+
+    demoLater(t, function () {
+      demoCaption('Fast-forwarding questions 5–12: adaptation keeps all 6 topics in play while focusing where Maya errs…', 0.6);
+      script.slice(DETAILED).forEach(function (step) {
+        Engine.recordAnswer(state, byId[step.questionId], step.optionIndex);
+      });
+      save();
+      renderDashboard();
+    });
+    demoLater(t + 2400, function () {
+      demoShowView('profile');
+      var flagged = Engine.misconceptionProfile(state, MISCS).filter(function (r) { return r.hits > 0; });
+      demoCaption('12 questions, 5 correct — but the real result is this profile: ' +
+        flagged.length + ' misconceptions flagged with evidence and confidence. Strongest: ' +
+        flagged[0].name + '.', 0.78);
+    });
+    demoLater(t + 6800, function () {
+      demoShowView('learn');
+      demoCaption('The profile becomes a learning path, ordered by evidence — each card attacks one mental model: the correct idea, why the trap feels right, a 30-second self-check.', 0.92);
+    });
+    demoLater(t + 11200, function () {
+      demoCaption('Demo complete. Explore Maya\'s profile, lessons, and the Simulate lab — or press Start to run your own diagnosis. (Her data stays loaded; Reset clears it.)', 1);
+      demoActive = false;
+      demoBackup = null;
+      $('btn-demo-stop').textContent = 'Close';
+    });
+  }
+  $('btn-guided-demo').addEventListener('click', startGuidedDemo);
+  $('btn-demo-stop').addEventListener('click', function () {
+    if (demoActive) { stopDemo(true); demoShowView('diagnose'); }
+    else $('demo-banner').classList.add('hidden');
+    $('btn-demo-stop').textContent = 'Stop demo';
   });
 
   /* ---------- profile ---------- */
