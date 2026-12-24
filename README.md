@@ -100,9 +100,7 @@ node --test   # Node.js 22 or newer — 24/24 passing
 - [ ] Teacher view aggregating misconception flags across a class
 - [ ] Delayed-retention follow-up items
 
-## 🤖 AI disclosure
-
-Built with HTML, CSS and JavaScript. AI assistance supported implementation, interface design, test development and documentation.
+<sub>Built with AI assistance.</sub>
 
 <div align="center">
 <sub>ControlWise · ConstructEd 2026 · <a href="https://youtu.be/0_7oqKRqhbw">Demo video</a> · <a href="https://devpost.com/software/controlwise">Devpost</a></sub>
