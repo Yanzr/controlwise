@@ -2,6 +2,8 @@
 
 Predict the motion of a damped system, test the prediction and explain a new pair of poles.
 
+**Demo video:** https://youtu.be/0_7oqKRqhbw · **Devpost:** https://devpost.com/software/controlwise
+
 ![Application view](thumbnail.png)
 
 ## Quick start
