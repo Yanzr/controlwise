@@ -34,7 +34,7 @@
 
 <div align="center">
 <img src="screenshot-predict.png" alt="Prediction view" width="49%">
-<img src="screenshot-experiment.png" alt="Damping experiment view" width="49%">
+<img src="experiment.png" alt="Damping experiment view" width="49%">
 <br>
 <sub><b>Left:</b> predict + confidence + reason &nbsp;·&nbsp; <b>Right:</b> ζ experiment with pole plane and step response</sub>
 </div>
